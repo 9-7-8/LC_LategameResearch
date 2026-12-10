@@ -1,1 +1,265 @@
-namespace LategameResearch { internal static class SelfTest { internal static void Init(UnityEngine.GameObject host) { } } }
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using BepInEx;
+using GameNetcodeStuff;
+using HarmonyLib;
+using MoreShipUpgrades.API;
+using MoreShipUpgrades.Managers;
+using MoreShipUpgrades.UI.Application;
+using MoreShipUpgrades.UI.TerminalNodes;
+using UnityEngine;
+using Crd = CompanyRnD.Api;
+using Object = UnityEngine.Object;
+
+namespace LategameResearch
+{
+    /// <summary>Debug builds only (never in a release). With --lr-test, during Modpack Builder's smoke test once the ship has
+    /// landed: every upgrade is a project with scrap that feeds it, her four pairs are hidden and the rest kept, the lgu store
+    /// refuses to sell a researched upgrade (and sells it with AlsoBuyInStore), research levels an upgrade up in Lategame
+    /// Upgrades with its real effect (Stimpack's health), past Lategame Upgrades' cap when unlimited, held at it when the cap
+    /// is kept, one-time upgrades, never down, both cap modes, and Lategame Upgrades' save holding the levels. LAN
+    /// (--mb-lan-host / --mb-lan-join): the host researches, the joiner checks its own game got the levels and the effect.
+    /// Lines start "LR FACT" / "LR PASS" / "LR FAIL"; pictures BepInEx/lr-N-*.png.</summary>
+    internal static class SelfTest
+    {
+        static string[] Args => Environment.GetCommandLineArgs();
+        static bool Has(string a) => Args.Contains(a);
+        static int passes, fails, pictures;
+        static bool guard;
+
+        internal static void Init(GameObject host)
+        {
+            if (!Has("--lr-test")) return;
+            host.AddComponent<Runner>();
+            var h = new Harmony(Plugin.Guid + ".test");
+            h.Patch(AccessTools.Method(typeof(PlayerControllerB), nameof(PlayerControllerB.DamagePlayer)), prefix: new HarmonyMethod(typeof(SelfTest), nameof(NoHurt)) { priority = Priority.First });
+            h.Patch(AccessTools.Method(typeof(PlayerControllerB), nameof(PlayerControllerB.KillPlayer)), prefix: new HarmonyMethod(typeof(SelfTest), nameof(NoHurt)) { priority = Priority.First });
+            Fact("test = on");
+        }
+
+        static bool NoHurt() => !guard;
+
+        static void Fact(string s) => Plugin.Log.LogInfo("LR FACT " + s);
+        static void Check(bool ok, string name, string detail = "")
+        {
+            if (ok) passes++; else fails++;
+            Plugin.Log.LogInfo($"LR {(ok ? "PASS" : "FAIL")} {name}{(detail != "" ? " (" + detail + ")" : "")}");
+            File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "lr-selftest.txt"), $"passed {passes}\nfailed {fails}\n");
+        }
+
+        // ---------------- Company R&D's research, set by hand (reflection: its save is internal) ----------------
+        static object Progress(string id)
+        {
+            var store = typeof(Crd).Assembly.GetType("CompanyRnD.Store");
+            var s = AccessTools.Field(store, "S").GetValue(null);
+            return AccessTools.Method(s.GetType(), "Progress").Invoke(s, new object[] { id });
+        }
+        static void Research(string id, int level)
+        {
+            var p = Progress(id);
+            Traverse.Create(p).Field("Unlocked").SetValue(level > 0);
+            Traverse.Create(p).Field("EffectLevel").SetValue(Math.Max(1, level));
+        }
+
+        /// <summary>How many kinds of scrap feed each project, after Company R&amp;D's spread.</summary>
+        static Dictionary<string, int> Feeds()
+        {
+            var asm = typeof(Crd).Assembly;
+            var all = (IEnumerable<string>)AccessTools.Method(asm.GetType("CompanyRnD.ScrapMatch"), "All").Invoke(null, null);
+            var fedBy = AccessTools.Method(asm.GetType("CompanyRnD.Catalog"), "GearFedBy");
+            var count = new Dictionary<string, int>();
+            foreach (var item in all.ToList())
+                foreach (var g in (IEnumerable<object>)fedBy.Invoke(null, new object[] { item }))
+                {
+                    var id = (string)Traverse.Create(g).Field("Id").GetValue();
+                    count[id] = count.TryGetValue(id, out var n) ? n + 1 : 1;
+                }
+            return count;
+        }
+
+        static Upgrades.Entry E(string name) => Upgrades.Find(name);
+        static int Lgu(string name) => Upgrades.LguLevel(E(name));
+        static int Saved(string name) => UpgradeBus.Instance.upgradeLevels.GetValueOrDefault(name, -1);
+        static bool CanBuy(CustomTerminalNode n) => (bool)AccessTools.Method(typeof(UpgradeStoreApplication), "CanBuyUpgrade").Invoke(null, new object[] { n });
+
+        class Runner : MonoBehaviour
+        {
+            bool started;
+
+            void Update()
+            {
+                var sor = StartOfRound.Instance;
+                if (started || sor == null || sor.localPlayerController == null || !sor.shipHasLanded || RoundManager.Instance == null || !RoundManager.Instance.dungeonCompletedGenerating) return;
+                started = true;
+                guard = true;
+                StartCoroutine(Has("--mb-lan-join") ? Joiner() : Has("--mb-lan-host") ? LanHost() : Solo());
+            }
+
+            static PlayerControllerB Me => StartOfRound.Instance.localPlayerController;
+
+            IEnumerator Picture(string name)
+            {
+                yield return new WaitForEndOfFrame();
+                var path = Path.Combine(Paths.BepInExRootPath, $"lr-{++pictures}-{name}.png");
+                ScreenCapture.CaptureScreenshot(path);
+                Fact($"picture = {Path.GetFileName(path)}");
+                yield return new WaitForSeconds(0.3f);
+            }
+
+            static IEnumerator Until(Func<bool> f, float secs)
+            {
+                for (float end = Time.time + secs; Time.time < end && !f();) yield return null;
+            }
+
+            /// <summary>Lategame Upgrades has put its saved levels back and our host loop is running.</summary>
+            static IEnumerator Ready()
+            {
+                yield return Until(() => LguStore.Instance != null && Upgrades.All.Any(e => e.Node != null), 30f);
+                yield return new WaitForSeconds(10f);
+            }
+
+            IEnumerator Solo()
+            {
+                yield return Ready();
+                // ---- the projects ----
+                var nodes = UpgradeApi.GetUpgradeNodes();
+                var mine = Upgrades.All.Where(e => e.Node != null).ToList();
+                Fact($"Lategame Upgrades nodes = {nodes.Count}, projects here = {Upgrades.Count}, with a node = {mine.Count}");
+                Check(nodes.Count > 40 && nodes.All(n => Upgrades.ForNode(n)?.Node == n), "every Lategame Upgrades upgrade is a Company R&D project", $"{mine.Count}/{nodes.Count}");
+                Check(mine.All(e => Crd.IsOn(e.Id)), "every project is on in Company R&D");
+                Check(mine.All(e => e.Node.SharedUpgrade), "every upgrade is crew-wide");
+                var feeds = Feeds();
+                var counts = mine.Select(e => feeds.TryGetValue(e.Id, out var n) ? n : 0).ToList();
+                Fact($"scrap kinds per upgrade project: min {counts.Min()}, max {counts.Max()}, average {counts.Average():0.0}; Company R&D's own average {feeds.Where(kv => !kv.Key.StartsWith("lgu_")).Select(kv => kv.Value).DefaultIfEmpty(0).Average():0.0}");
+                var none = mine.Where(e => !feeds.ContainsKey(e.Id)).Select(e => e.Name).ToList();
+                Check(none.Count == 0, "every upgrade project has scrap that feeds it (the even spread)", none.Count == 0 ? "" : string.Join(", ", none));
+
+                // ---- her pairs ----
+                foreach (var p in Pairs.All)
+                    Check(Crd.IsOn(p.CrdId) == !p.Default, $"{p.CrdName} is {(p.Default ? "hidden" : "kept")} by default");
+                var fe = Pairs.All[0];
+                fe.Hide.Value = false;
+                Check(Crd.IsOn("featherfall"), "turning HideFeatherfall off brings Featherfall back");
+                fe.Hide.Value = true;
+                Check(!Crd.IsOn("featherfall"), "and on hides it again");
+
+                // ---- caps ----
+                foreach (var e in mine) Fact($"cap {e.Name} = {Upgrades.Cap(e)} (Lategame Upgrades: {e.Node.MaxUpgrade + 1}{(e.Tier ? "" : ", one-time")})");
+                var stim = E("Stimpack");
+                Check(Upgrades.Cap(stim) == 0, "Stimpack has no cap when Caps is Unlimited", Upgrades.Cap(stim).ToString());
+                Plugin.Caps.Value = Plugin.CapMode.LategameUpgrades;
+                Check(Upgrades.Cap(stim) == stim.Node.MaxUpgrade + 1 && Api.GetCap("Stimpack") == stim.Node.MaxUpgrade + 1, "Caps = LategameUpgrades gives Stimpack Lategame Upgrades' own levels", Upgrades.Cap(stim).ToString());
+                Plugin.Caps.Value = Plugin.CapMode.Unlimited;
+                Plugin.KeepCap.Value = "stimpack";
+                Check(Upgrades.Cap(stim) == stim.Node.MaxUpgrade + 1, "KeepLategameUpgradesCap keeps Stimpack's cap");
+                Plugin.KeepCap.Value = "";
+                Check(Upgrades.Cap(stim) == 0, "and emptying it lifts it again");
+
+                // ---- the lgu store ----
+                var term = Object.FindObjectOfType<Terminal>();
+                term.groupCredits = 100000;
+                Check(!CanBuy(stim.Node), "the lgu store won't sell Stimpack (researched instead)");
+                Plugin.BuyInStore.Value = true;
+                Check(CanBuy(stim.Node), "with AlsoBuyInStore it can be bought again");
+                Plugin.BuyInStore.Value = false;
+                Me.TeleportPlayer(term.terminalTrigger.transform.position + Vector3.up * 0.1f);
+                yield return new WaitForSeconds(0.5f);
+                try { term.terminalTrigger.Interact(Me.transform); } catch (Exception x) { Fact("terminal not opened: " + x.Message); }
+                yield return new WaitForSeconds(2.5f);
+                term.screenText.text += "lgu"; term.textAdded = "lgu".Length;
+                var node = term.ParsePlayerSentence();
+                if (node != null) term.LoadNewNode(node);
+                yield return new WaitForSeconds(1.5f);
+                var app = InteractiveTerminalAPI.UI.InteractiveTerminalManager.Instance?.mainApplication as UpgradeStoreApplication;
+                Check(app != null, "typing LGU opens Lategame Upgrades' store");
+                yield return Picture("lgu-store");
+                if (app != null)
+                {
+                    app.BuyUpgrade(stim.Node, () => { });
+                    yield return new WaitForSeconds(1f);
+                    Check(Lgu("Stimpack") == 0, "choosing Stimpack in the store buys nothing");
+                    yield return Picture("lgu-researched-here");
+                    Object.Destroy(InteractiveTerminalAPI.UI.InteractiveTerminalManager.Instance.gameObject);
+                    yield return new WaitForSeconds(0.5f);
+                }
+                try { term.QuitTerminal(); } catch { }
+                yield return new WaitForSeconds(1f);
+
+                // ---- research levels it up, past Lategame Upgrades' cap ----
+                int hp = Me.health, lguMax = stim.Node.MaxUpgrade + 1;
+                Research(stim.Id, 2);
+                yield return Until(() => Lgu("Stimpack") >= 2, 15f);
+                Check(Lgu("Stimpack") == 2 && Saved("Stimpack") == 1, "research to level 2 gives Stimpack level 2 in Lategame Upgrades", $"level {Lgu("Stimpack")}, saved {Saved("Stimpack")}");
+                Check(Me.health == hp + 40, "and 40 more health (20 + 20)", $"{hp} -> {Me.health}");
+                Research(stim.Id, lguMax + 2);
+                yield return Until(() => Lgu("Stimpack") >= lguMax + 2, 25f);
+                Check(Lgu("Stimpack") == lguMax + 2, $"research to level {lguMax + 2} goes past Lategame Upgrades' {lguMax}", Lgu("Stimpack").ToString());
+                Check(Me.health == hp + 20 + 20 * (lguMax + 1), "and every level adds its health", $"{hp} -> {Me.health}");
+                yield return new WaitForSeconds(3f);
+                Check(Lgu("Stimpack") == lguMax + 2, "and doesn't go further on its own");
+                Research(stim.Id, 1);
+                yield return new WaitForSeconds(3f);
+                Check(Lgu("Stimpack") == lguMax + 2, "a lower research level never takes a level away");
+
+                // ---- a kept cap, and a one-time upgrade ----
+                var keep = Upgrades.All.FirstOrDefault(e => e.Node != null && e.Tier && Limits.For(e.Name).KeepCap);
+                if (keep != null)
+                {
+                    int cap = keep.Node.MaxUpgrade + 1;
+                    Research(keep.Id, cap + 3);
+                    yield return Until(() => Lgu(keep.Name) >= cap, 30f);
+                    yield return new WaitForSeconds(3f);
+                    Check(Lgu(keep.Name) == cap && Crd.GetLevel(keep.Id) == cap, $"{keep.Name} stops at Lategame Upgrades' top level {cap}", $"lgu {Lgu(keep.Name)}, research {Crd.GetLevel(keep.Id)}");
+                }
+                var once = E("Walkie GPS") ?? Upgrades.All.First(e => e.Node != null && !e.Tier);
+                Research(once.Id, 3);
+                yield return Until(() => once.Node.Unlocked, 15f);
+                yield return new WaitForSeconds(2f);
+                Check(once.Node.Unlocked && once.Node.CurrentUpgrade == 0 && Crd.GetLevel(once.Id) == 1, $"one-time {once.Name}: research unlocks it once", $"unlocked {once.Node.Unlocked}, level {once.Node.CurrentUpgrade}");
+
+                // ---- Lategame Upgrades' save ----
+                var save = LguStore.Instance.SaveInfo;
+                Check(save != null && save.upgradeLevels.GetValueOrDefault("Stimpack", -1) == lguMax + 1 && save.activeUpgrades.GetValueOrDefault("Stimpack"),
+                    "Lategame Upgrades' save holds Stimpack's level past its cap", save == null ? "none" : save.upgradeLevels.GetValueOrDefault("Stimpack", -1).ToString());
+                Fact("solo part done");
+                guard = false;
+            }
+
+            // ---------------- two copies over LAN ----------------
+            IEnumerator LanHost()
+            {
+                yield return Ready();
+                yield return Until(() => StartOfRound.Instance.connectedPlayersAmount >= 1, 60f);
+                yield return new WaitForSeconds(5f);
+                var stim = E("Stimpack");
+                Research(stim.Id, stim.Node.MaxUpgrade + 3);
+                Research(E("Walkie GPS").Id, 1);
+                yield return Until(() => Lgu("Stimpack") == stim.Node.MaxUpgrade + 3, 30f);
+                Check(Lgu("Stimpack") == stim.Node.MaxUpgrade + 3, "host: Stimpack levelled past its cap", Lgu("Stimpack").ToString());
+                Check(!Crd.IsOn("featherfall") && Crd.IsOn("v_tzp"), "host: pairs as she picked");
+                yield return new WaitForSeconds(40f);
+                Fact("host part done");
+                guard = false;
+            }
+
+            IEnumerator Joiner()
+            {
+                yield return Ready();
+                int hp = Me.health;
+                var stim = E("Stimpack");
+                int want = stim.Node.MaxUpgrade + 3;
+                yield return Until(() => Lgu("Stimpack") >= want && E("Walkie GPS").Node.Unlocked, 60f);
+                Check(Lgu("Stimpack") == want && Saved("Stimpack") == want - 1, "joiner: Stimpack arrived at the host's research level", $"level {Lgu("Stimpack")}, saved {Saved("Stimpack")}");
+                Check(Me.health == hp + 20 + 20 * (want - 1), "joiner: and the joiner has the health", $"{hp} -> {Me.health}");
+                Check(E("Walkie GPS").Node.Unlocked, "joiner: Walkie GPS unlocked");
+                Check(!Crd.IsOn("featherfall") && !Crd.IsOn("exo") && Crd.IsOn("v_tzp"), "joiner: the host's hidden pairs arrived");
+                Check(!CanBuy(stim.Node), "joiner: the lgu store won't sell it");
+                Fact("joiner part done");
+                guard = false;
+            }
+        }
+    }
+}

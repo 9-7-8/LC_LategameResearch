@@ -142,7 +142,8 @@ namespace LategameResearch
         }
 
         // ---------------- the lgu store doesn't sell them ----------------
-        static bool Blocked(CustomTerminalNode node) => !Plugin.BuyInStore.Value && ForNode(node)?.Node != null;
+        // past Lategame Upgrades' cap its store would price a refund at int.MaxValue (GetPreviousPrice): never let it
+        static bool Blocked(CustomTerminalNode node) => ForNode(node)?.Node != null && (!Plugin.BuyInStore.Value || node.CurrentUpgrade > node.MaxUpgrade);
 
         internal static string StoreLine(CustomTerminalNode node)
         {
