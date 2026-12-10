@@ -1,0 +1,40 @@
+# Lategame Research
+
+**Your upgrades, earned with scrap, not bought with credits.**
+
+Lategame Upgrades gives you 60+ ship and crew upgrades, but late in a run you just buy them all and the money stops
+meaning anything. Lategame Research turns every one of them into a **Company R&D research project**: bring the right scrap
+to the R&D bench and research Bigger Lungs, Stimpack, Hunter or Night Vision level by level, for the whole crew.
+
+- **Every upgrade is research.** All of Lategame Upgrades' upgrades show up at the Company R&D bench and on the RND
+  terminal pages. Each level researched is one level of the upgrade, for everyone.
+- **No level cap.** Keep researching Stimpack for more and more health, Running Shoes, Strong Legs and dozens more. Upgrades
+  that would break past a point (a damage cut over 100%) stop there, and those already maxed stop wasting your scrap.
+  Prefer the original caps? One setting.
+- **Scrap matters.** Which scrap feeds which upgrade is spread evenly by Company R&D, so finding the right junk becomes a
+  reason to visit a moon.
+- **No double upgrades.** Company R&D projects that a Lategame Upgrade already does (Featherfall and Reinforced Boots both
+  cut fall damage) are hidden. Every pair has its own switch.
+- **The `lgu` store** still shows what each upgrade does, and tells you it's researched at the bench. Want both ways? One
+  setting.
+- **Credits matter again.** Spend them on Company R&D's scrap store, moons and gear instead.
+
+Every setting is in the config file and in LethalConfig. Everyone in the lobby needs the mod; the host's settings count.
+Needs [Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/) 0.14.0+ and
+[Lategame Upgrades](https://thunderstore.io/c/lethal-company/p/malco/Lategame_Upgrades/).
+
+![The lgu store says it's researched at Company R&D](https://raw.githubusercontent.com/9-7-8/LC_LategameResearch/main/docs/lgu-researched-here.png)
+
+For mod makers: a public API (`LategameResearch.Api`) to see which upgrades are research projects and their caps.
+
+## Testing
+Tested with automated in-game self-tests, alone and with two copies of the game over LAN. Not yet played by two people.
+
+<details><summary>Every test run</summary>
+
+| Date | Run | Setup | Result |
+|---|---|---|---|
+| 2026-12-09 | Self-test (Experimentation) | One player; Core essentials (with Lategame Upgrades 3.14.3), Blame Finder 0.2.2, Company R&D 0.14.0 | 34/34 checks; 0 errors from this mod |
+| 2026-12-09 | Two players, LAN (Experimentation) | Same, two copies of the game | 9/9: the joiner gets the host's researched levels past the cap with their effect, the hidden pairs and the store block; 0 differences between the two games |
+
+</details>
