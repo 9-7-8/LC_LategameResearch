@@ -12,6 +12,8 @@ Needs Company R&D 0.14.0 or newer and Lategame Upgrades (built against 3.14.3). 
 ## What it does
 - **One project per upgrade.** Every upgrade Lategame Upgrades has (its own list of upgrade types, so upgrades other mods
   add to it count too, if they load first) is a Company R&D project with the upgrade's name and a one-line description.
+  With Company R&D 0.18.0+, an upgrade another mod already made a Company R&D project of (Swimming Lessons' lessons) is
+  left to that mod (`Api.HasProject`), so load order no longer decides whether there are two projects for it.
   Upgrades turned off in Lategame Upgrades' settings are turned off in Company R&D as well.
 - **Which scrap feeds which upgrade:** nothing hand-made. Company R&D's even scrap spread gives every project without a
   recipe its share (the average number of kinds of scrap per project), from the scrap that feeds the fewest projects.

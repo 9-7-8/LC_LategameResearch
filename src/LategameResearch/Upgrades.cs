@@ -17,7 +17,7 @@ namespace LategameResearch
 {
     /// <summary>The upgrades as research projects, and keeping Lategame Upgrades' levels in step with Company R&amp;D's.
     /// - At start: one Company R&amp;D project per Lategame Upgrades upgrade type (Lategame Upgrades lists them in its Awake,
-    ///   before ours). No recipe: Company R&amp;D's even scrap spread gives each its share (her Q46 pick).
+    ///   before ours), except ones another mod already made a project of (Company R&amp;D 0.18.0+: Api.HasProject). No recipe: Company R&amp;D's even scrap spread gives each its share (her Q46 pick).
     /// - When Lategame Upgrades builds its upgrade list (every game, after the host's settings arrive): the caps, upgrades
     ///   Lategame Upgrades has turned off, the superseded pairs, and every upgrade made crew-wide (research is crew-wide).
     /// - The host checks once a second: an upgrade below its researched level goes up one level through Lategame Upgrades'
@@ -54,10 +54,14 @@ namespace LategameResearch
         internal static void Register()
         {
             var skip = List(Plugin.Skip.Value);
+            bool askCrd = CrdApi.Has018;
             foreach (var t in UpgradeBus.Instance.upgradeTypes)
             {
                 var name = UpgradeName(t);
                 if (name == null || skip.Contains(Norm(name)) || Find(name) != null) continue;
+                // api review A5: an upgrade another mod already made a Company R&D project of (Swimming Lessons adds its lessons
+                // to Lategame Upgrades and to Company R&D) stays that mod's, whichever mod loaded first. Company R&D 0.18.0+.
+                if (askCrd && CrdApi.HasProject(name)) { Plugin.Log.LogInfo($"{name} is already a Company R&D project (another mod's): left to that mod"); continue; }
                 var e = new Entry { Name = name, Id = "lgu_" + Norm(name), Tier = typeof(TierUpgrade).IsAssignableFrom(t) };
                 // no cap yet: the real one is set once Lategame Upgrades has built its list (Apply)
                 if (Crd.AddLevels(e.Id, name, Effects.For(name), null, null, e.Tier ? 0 : 1, null)) entries.Add(e);

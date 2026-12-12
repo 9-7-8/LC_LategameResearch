@@ -50,7 +50,8 @@ namespace LategameResearch
             File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "lr-selftest.txt"), $"passed {passes}\nfailed {fails}\n");
         }
 
-        // ---------------- Company R&D's research, set by hand (reflection: its save is internal) ----------------
+        // ---------------- Company R&D's research, set by hand ----------------
+        // Company R&D 0.18.0+: its Api (SetLevel, ProjectsFedBy; api review A3). Older: reflection into its internals.
         static object Progress(string id)
         {
             var store = typeof(Crd).Assembly.GetType("CompanyRnD.Store");
@@ -59,6 +60,7 @@ namespace LategameResearch
         }
         static void Research(string id, int level)
         {
+            if (CrdApi.Has018) { if (!CrdApi.SetLevel(id, level)) Fact($"Company R&D's SetLevel refused {id} {level}"); return; }
             var p = Progress(id);
             Traverse.Create(p).Field("Unlocked").SetValue(level > 0);
             Traverse.Create(p).Field("EffectLevel").SetValue(Math.Max(1, level));
@@ -67,16 +69,24 @@ namespace LategameResearch
         /// <summary>How many kinds of scrap feed each project, after Company R&amp;D's spread.</summary>
         static Dictionary<string, int> Feeds()
         {
+            var count = new Dictionary<string, int>();
+            void Count(string id) => count[id] = count.TryGetValue(id, out var n) ? n + 1 : 1;
+            if (CrdApi.Has018)
+            {
+                // every kind of scrap, as Company R&D counts it (not players' bodies)
+                var scrap = StartOfRound.Instance.allItemsList.itemsList
+                    .Where(i => i != null && i.isScrap && !string.IsNullOrEmpty(i.itemName) && i.itemName != "Body"
+                        && (i.spawnPrefab == null || i.spawnPrefab.GetComponent<RagdollGrabbableObject>() == null))
+                    .Select(i => i.itemName).Distinct();
+                foreach (var item in scrap.ToList()) foreach (var id in CrdApi.ProjectsFedBy(item)) Count(id);
+                return count;
+            }
             var asm = typeof(Crd).Assembly;
             var all = (IEnumerable<string>)AccessTools.Method(asm.GetType("CompanyRnD.ScrapMatch"), "All").Invoke(null, null);
             var fedBy = AccessTools.Method(asm.GetType("CompanyRnD.Catalog"), "GearFedBy");
-            var count = new Dictionary<string, int>();
             foreach (var item in all.ToList())
                 foreach (var g in (IEnumerable<object>)fedBy.Invoke(null, new object[] { item }))
-                {
-                    var id = (string)Traverse.Create(g).Field("Id").GetValue();
-                    count[id] = count.TryGetValue(id, out var n) ? n + 1 : 1;
-                }
+                    Count((string)Traverse.Create(g).Field("Id").GetValue());
             return count;
         }
 
