@@ -137,6 +137,15 @@ namespace LategameResearch
                 // ---- the projects ----
                 var nodes = UpgradeApi.GetUpgradeNodes();
                 var mine = Upgrades.All.Where(e => e.Node != null).ToList();
+                // an upgrade another mod put in Lategame Upgrades' menu and made a Company R&D project of itself (Swimming Lessons'
+                // lessons) stays that mod's (0.1.1, api review A5): leave it out of the count, and check it isn't a second project here
+                var others = CrdApi.Has018 ? nodes.Where(n => Upgrades.ForNode(n) == null && CrdApi.HasProject(n.OriginalName)).ToList() : new List<CustomTerminalNode>();
+                if (others.Count > 0)
+                {
+                    Fact("left to the mod that made them: " + string.Join(", ", others.Select(n => n.OriginalName)));
+                    Check(others.All(n => Upgrades.Find(n.OriginalName) == null), "another mod's project isn't made a second time here", string.Join(", ", others.Select(n => n.OriginalName)));
+                    nodes = nodes.Except(others).ToList();
+                }
                 Fact($"Lategame Upgrades nodes = {nodes.Count}, projects here = {Upgrades.Count}, with a node = {mine.Count}");
                 Check(nodes.Count > 40 && nodes.All(n => Upgrades.ForNode(n)?.Node == n), "every Lategame Upgrades upgrade is a Company R&D project", $"{mine.Count}/{nodes.Count}");
                 Check(mine.All(e => Crd.IsOn(e.Id)), "every project is on in Company R&D");

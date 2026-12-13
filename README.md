@@ -91,6 +91,7 @@ hidden pairs and the store block. Not yet played by two people.
 |---|---|---|---|
 | 2026-12-09 | Self-test (Experimentation) | One player; Core essentials (with Lategame Upgrades 3.14.3), Blame Finder 0.2.2, Company R&D 0.14.0 | 34/34 checks; 0 errors from this mod |
 | 2026-12-09 | Two players, LAN (Experimentation) | Same, two copies of the game | 9/9: the joiner gets the host's researched levels past the cap with their effect, the hidden pairs and the store block; 0 differences between the two games |
+| 2026-12-12 | Self-test, 0.1.1 (Experimentation) | One player; Core essentials (Lategame Upgrades 3.14.3), Blame Finder, Company R&D 0.18.0, Swimming Lessons 0.2.0 | 35/35 checks; Swimming and Sand Lessons stay Swimming Lessons' projects (no second one here); 0 errors from this mod |
 
 </details>
 

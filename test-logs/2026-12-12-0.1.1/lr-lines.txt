@@ -1,0 +1,182 @@
+[Info   :Company R&D] Another mod added a project with levels: Beekeeper (lgu_beekeeper), no cap
+[Info   :Company R&D] Another mod added a project with levels: Bigger Lungs (lgu_biggerlungs), no cap
+[Info   :Company R&D] Another mod added a project with levels: Climbing Gloves (lgu_climbinggloves), no cap
+[Info   :Company R&D] Another mod added a project with levels: Protein Powder (lgu_proteinpowder), no cap
+[Info   :Company R&D] Another mod added a project with levels: Efficient Engines (lgu_efficientengines), no cap
+[Info   :Company R&D] Another mod added a project with levels: Landing Thrusters (lgu_landingthrusters), no cap
+[Info   :Company R&D] Another mod added a project with levels: Shutter Batteries (lgu_shutterbatteries), no cap
+[Info   :Company R&D] Another mod added a project with levels: Bargain Connections (lgu_bargainconnections), no cap
+[Info   :Company R&D] Another mod added a project with levels: Market Influence (lgu_marketinfluence), no cap
+[Info   :Company R&D] Another mod added a project with levels: Discombobulator (lgu_discombobulator), no cap
+[Info   :Company R&D] Another mod added a project with levels: Fusion Matter (lgu_fusionmatter), no cap
+[Info   :Company R&D] Another mod added a project with levels: Life Insurance (lgu_lifeinsurance), no cap
+[Info   :Company R&D] Another mod added a project with levels: Midas Touch (lgu_midastouch), no cap
+[Info   :Company R&D] Another mod added a project with levels: Particle Infuser (lgu_particleinfuser), no cap
+[Info   :Company R&D] Another mod added a project with levels: Quantum Disruptor (lgu_quantumdisruptor), no cap
+[Info   :Company R&D] Another mod added a project with levels: Scavenger Instincts (lgu_scavengerinstincts), no cap
+[Info   :Company R&D] Another mod added a project with levels: Better Scanner (lgu_betterscanner), no cap
+[Info   :Company R&D] Another mod added a project with levels: Bullet Resistance (lgu_bulletresistance), no cap
+[Info   :Company R&D] Another mod added a project with levels: Carbon Kneejoints (lgu_carbonkneejoints), no cap
+[Info   :Company R&D] Another mod added a project with levels: Deeper Pockets (lgu_deeperpockets), no cap
+[Info   :Company R&D] Another mod added a project with levels: Effective Bandaids (lgu_effectivebandaids), no cap
+[Info   :Company R&D] Another mod added a project with levels: Explosion Resistance (lgu_explosionresistance), no cap
+[Info   :Company R&D] Another mod added a project with levels: Hiking Boots (lgu_hikingboots), no cap
+[Info   :Company R&D] Another mod added a project with levels: Mechanical Arms (lgu_mechanicalarms), no cap
+[Info   :Company R&D] Another mod added a project with levels: Medical Nanobots (lgu_medicalnanobots), no cap
+[Info   :Company R&D] Another mod added a project with levels: NV Headset Batteries (lgu_nvheadsetbatteries), no cap
+[Info   :Company R&D] Another mod added a project with levels: Oxygen Canisters (lgu_oxygencanisters), no cap
+[Info   :Company R&D] Another mod added a project with levels: Quick Hands (lgu_quickhands), no cap
+[Info   :Company R&D] Another mod added a project with levels: Reinforced Boots (lgu_reinforcedboots), no cap
+[Info   :Company R&D] Another mod added a project with levels: Rubber Boots (lgu_rubberboots), no cap
+[Info   :Company R&D] Another mod added a project with levels: Running Shoes (lgu_runningshoes), no cap
+[Info   :Company R&D] Another mod added a project with levels: Strong Legs (lgu_stronglegs), no cap
+[Info   :Company R&D] Another mod added a project with levels: Traction Boots (lgu_tractionboots), no cap
+[Info   :Company R&D] Another mod added a project with levels: Back Muscles (lgu_backmuscles), no cap
+[Info   :Company R&D] Another mod added a project with levels: Stimpack (lgu_stimpack), no cap
+[Info   :Company R&D] Another mod added a project with levels: Item Duplicator (lgu_itemduplicator), no cap
+[Info   :Company R&D] Another mod added a project with levels: Lithium Batteries (lgu_lithiumbatteries), no cap
+[Info   :Company R&D] Another mod added a project with levels: Scrap Keeper (lgu_scrapkeeper), no cap
+[Info   :Company R&D] Another mod added a project with levels: Smarter Lockpick (lgu_smarterlockpick), no cap
+[Info   :Company R&D] Another mod added a project with levels: Aluminium Coils (lgu_aluminiumcoils), no cap
+[Info   :Company R&D] Another mod added a project with levels: Weed Genetic Manipulation (lgu_weedgeneticmanipulation), no cap
+[Info   :Company R&D] Another mod added a project with levels: TZP Buffer (lgu_tzpbuffer), no cap
+[Info   :Company R&D] Another mod added a project with levels: Hollow Point (lgu_hollowpoint), no cap
+[Info   :Company R&D] Another mod added a project with levels: Long Barrel (lgu_longbarrel), no cap
+[Info   :Company R&D] Another mod added a project with levels: Sleight of Hand (lgu_sleightofhand), no cap
+[Info   :Company R&D] Another mod added a project with levels: Charging Booster (lgu_chargingbooster), no cap
+[Info   :Company R&D] Another mod added a project with levels: Jet Fuel (lgu_jetfuel), no cap
+[Info   :Company R&D] Another mod added a project with levels: Jetpack Thrusters (lgu_jetpackthrusters), no cap
+[Info   :Company R&D] Another mod added a project with levels: Baby Pacifier (lgu_babypacifier), no cap
+[Info   :Company R&D] Another mod added a project with levels: Clay Glasses (lgu_clayglasses), no cap
+[Info   :Company R&D] Another mod added a project with levels: Hunter (lgu_hunter), no cap
+[Info   :Company R&D] Another mod added a project with levels: Lightning Rod (lgu_lightningrod), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Malware Broadcaster (lgu_malwarebroadcaster), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Drop Pod Thrusters (lgu_droppodthrusters), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Lethal Deals (lgu_lethaldeals), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Sigurd Access (lgu_sigurdaccess), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Fast Encryption (lgu_fastencryption), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Stronger Beacon (lgu_strongerbeacon), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Locksmith (lgu_locksmith), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Sick Beats (lgu_sickbeats), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Walkie GPS (lgu_walkiegps), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Fedora Suit (lgu_fedorasuit), up to 1
+[Info   :Company R&D] Another mod added a project with levels: Silver Bullets (lgu_silverbullets), up to 1
+[Info   :Lategame Research] LR FACT test = on
+[Info   :Lategame Research] Lategame Research 0.1.1 loaded: 63 Lategame Upgrades upgrades are Company R&D projects
+[Info   :Company R&D] Another mod added a research project: Swimming Lessons (swimminglessons.swim)
+[Info   :Company R&D] Another mod added a research project: Sand Lessons (swimminglessons.sand)
+[Info   :Lategame Research] LR FACT left to the mod that made them: Sand Lessons, Swimming Lessons
+[Info   :Lategame Research] LR PASS another mod's project isn't made a second time here (Sand Lessons, Swimming Lessons)
+[Info   :Lategame Research] LR FACT Lategame Upgrades nodes = 63, projects here = 63, with a node = 63
+[Info   :Lategame Research] LR PASS every Lategame Upgrades upgrade is a Company R&D project (63/63)
+[Info   :Lategame Research] LR PASS every project is on in Company R&D
+[Info   :Lategame Research] LR PASS every upgrade is crew-wide
+[Info   :Lategame Research] LR FACT scrap kinds per upgrade project: min 2, max 2, average 2.0; Company R&D's own average 2.7
+[Info   :Lategame Research] LR PASS every upgrade project has scrap that feeds it (the even spread)
+[Info   :Lategame Research] LR PASS Featherfall is hidden by default
+[Info   :Lategame Research] LR PASS Hoarding Exoskeleton is hidden by default
+[Info   :Lategame Research] LR PASS Lockpicker upgrades is hidden by default
+[Info   :Lategame Research] LR PASS Zap gun upgrades is hidden by default
+[Info   :Lategame Research] LR PASS TZP-Inhalant upgrades is kept by default
+[Info   :Lategame Research] LR PASS Shovel upgrades is kept by default
+[Info   :Lategame Research] LR PASS Shotgun upgrades is kept by default
+[Info   :Lategame Research] LR PASS Jetpack upgrades is kept by default
+[Info   :Lategame Research] LR PASS Float Vest is kept by default
+[Info   :Lategame Research] LR PASS Trap Jammer is kept by default
+[Info   :Lategame Research] LR PASS Hushed Steps is kept by default
+[Info   :Lategame Research] LR PASS turning HideFeatherfall off brings Featherfall back
+[Info   :Lategame Research] LR PASS and on hides it again
+[Info   :Lategame Research] LR FACT cap Beekeeper = 4 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Bigger Lungs = 22 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Climbing Gloves = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Protein Powder = 3 (Lategame Upgrades: 2)
+[Info   :Lategame Research] LR FACT cap Efficient Engines = 18 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Landing Thrusters = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Shutter Batteries = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Bargain Connections = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Market Influence = 17 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Discombobulator = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Fusion Matter = 3 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Life Insurance = 5 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Midas Touch = 0 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Particle Infuser = 9 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Quantum Disruptor = 9 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Scavenger Instincts = 0 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Better Scanner = 3 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Bullet Resistance = 4 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Carbon Kneejoints = 5 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Deeper Pockets = 3 (Lategame Upgrades: 2)
+[Info   :Lategame Research] LR FACT cap Effective Bandaids = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Explosion Resistance = 4 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Hiking Boots = 4 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Mechanical Arms = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Medical Nanobots = 8 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap NV Headset Batteries = 7 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Oxygen Canisters = 5 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Quick Hands = 0 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Reinforced Boots = 9 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Rubber Boots = 5 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Running Shoes = 5 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Strong Legs = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Traction Boots = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Back Muscles = 6 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Stimpack = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Item Duplicator = 6 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Lithium Batteries = 10 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Scrap Keeper = 4 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Smarter Lockpick = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Aluminium Coils = 10 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Weed Genetic Manipulation = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap TZP Buffer = 7 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Hollow Point = 0 (Lategame Upgrades: 2)
+[Info   :Lategame Research] LR FACT cap Long Barrel = 0 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Sleight of Hand = 8 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Charging Booster = 10 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Jet Fuel = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Jetpack Thrusters = 0 (Lategame Upgrades: 4)
+[Info   :Lategame Research] LR FACT cap Baby Pacifier = 7 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Clay Glasses = 0 (Lategame Upgrades: 5)
+[Info   :Lategame Research] LR FACT cap Hunter = 4 (Lategame Upgrades: 3)
+[Info   :Lategame Research] LR FACT cap Lightning Rod = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Malware Broadcaster = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Drop Pod Thrusters = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Lethal Deals = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Sigurd Access = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Fast Encryption = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Stronger Beacon = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Locksmith = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Sick Beats = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Walkie GPS = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Fedora Suit = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR FACT cap Silver Bullets = 1 (Lategame Upgrades: 1, one-time)
+[Info   :Lategame Research] LR PASS Stimpack has no cap when Caps is Unlimited (0)
+[Info   :Lategame Research] LR PASS Caps = LategameUpgrades gives Stimpack Lategame Upgrades' own levels (4)
+[Info   :Lategame Research] LR PASS KeepLategameUpgradesCap keeps Stimpack's cap
+[Info   :Lategame Research] LR PASS and emptying it lifts it again
+[Info   :Lategame Research] LR PASS the lgu store won't sell Stimpack (researched instead)
+[Info   :Lategame Research] LR PASS with AlsoBuyInStore it can be bought again
+[Info   :Lategame Research] LR PASS typing LGU opens Lategame Upgrades' store
+[Info   :Lategame Research] LR FACT picture = lr-1-lgu-store.png
+[Info   :Lategame Research] LR PASS choosing Stimpack in the store buys nothing
+[Info   :Lategame Research] LR FACT picture = lr-2-lgu-researched-here.png
+[Info   :Lategame Research] Stimpack: researched to level 2, Lategame Upgrades has 0; one level up
+[Info   :Lategame Research] Stimpack: researched to level 2, Lategame Upgrades has 1; one level up
+[Info   :Lategame Research] LR PASS research to level 2 gives Stimpack level 2 in Lategame Upgrades (level 2, saved 1)
+[Info   :Lategame Research] LR PASS and 40 more health (20 + 20) (100 -> 140)
+[Info   :Lategame Research] Stimpack: researched to level 6, Lategame Upgrades has 2; one level up
+[Info   :Lategame Research] Stimpack: researched to level 6, Lategame Upgrades has 3; one level up
+[Info   :Lategame Research] Stimpack: researched to level 6, Lategame Upgrades has 4; one level up
+[Info   :Lategame Research] Stimpack: researched to level 6, Lategame Upgrades has 5; one level up
+[Info   :Lategame Research] LR PASS research to level 6 goes past Lategame Upgrades' 4 (6)
+[Info   :Lategame Research] LR PASS and every level adds its health (100 -> 220)
+[Info   :Lategame Research] LR PASS and doesn't go further on its own
+[Info   :Lategame Research] LR PASS a lower research level never takes a level away
+[Info   :Lategame Research] Beekeeper: researched to level 4, Lategame Upgrades has 0; one level up
+[Info   :Lategame Research] Beekeeper: researched to level 4, Lategame Upgrades has 1; one level up
+[Info   :Lategame Research] Beekeeper: researched to level 4, Lategame Upgrades has 2; one level up
+[Info   :Lategame Research] Beekeeper: researched to level 4, Lategame Upgrades has 3; one level up
+[Info   :Lategame Research] LR PASS Beekeeper stops at Lategame Upgrades' top level 4 (lgu 4, research 4)
+[Info   :Lategame Research] Walkie GPS: researched to level 1, Lategame Upgrades has 0; one level up
+[Info   :Lategame Research] LR PASS one-time Walkie GPS: research unlocks it once (unlocked True, level 0)
+[Info   :Lategame Research] LR PASS Lategame Upgrades' save holds Stimpack's level past its cap (5)
+[Info   :Lategame Research] LR FACT solo part done
