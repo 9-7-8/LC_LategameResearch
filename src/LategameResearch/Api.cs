@@ -16,6 +16,33 @@ namespace LategameResearch
         /// <summary>Is this upgrade researched at Company R&amp;D instead of bought?</summary>
         public static bool IsResearchProject(string upgradeName) => Upgrades.IsProject(upgradeName);
 
+        /// <summary>For another mod (0.1.3): takes an upgrade out, giving the reason (your mod's name and why, e.g. "No Locked
+        /// Doors: no locked doors"). It isn't a research project any more (its Company R&amp;D project is turned off, so it's
+        /// not in CRD PROJECTS), the lgu store doesn't list it or sell it (whatever AlsoBuyInStore says), and Lategame
+        /// Upgrades' other ways (scrap progression, a player's game asking the host) don't level it up. Levels a save already
+        /// has are kept. Each mod's reason is kept on its own: it stays out while any mod still has one. Call it from your
+        /// Awake (depend softly on nine78.lategameresearch so this loads first) or later; each game decides for itself, so
+        /// every player's game needs to call it. True if the name is accepted.</summary>
+        public static bool ExcludeUpgrade(string upgradeName, string reason)
+        {
+            if (string.IsNullOrEmpty(upgradeName)) return false;
+            reason = string.IsNullOrEmpty(reason) ? "another mod" : reason;
+            if (Upgrades.SetExcluded(upgradeName, reason, true)) Plugin.Log.LogInfo($"{upgradeName} taken out: {reason}");
+            return true;
+        }
+
+        /// <summary>Takes back one reason given to <see cref="ExcludeUpgrade"/> (the same text); the upgrade comes back once no
+        /// mod has a reason left.</summary>
+        public static bool IncludeUpgrade(string upgradeName, string reason)
+        {
+            if (string.IsNullOrEmpty(upgradeName)) return false;
+            if (Upgrades.SetExcluded(upgradeName, string.IsNullOrEmpty(reason) ? "another mod" : reason, false)) Plugin.Log.LogInfo($"{upgradeName} is back");
+            return true;
+        }
+
+        /// <summary>Has another mod taken this upgrade out (<see cref="ExcludeUpgrade"/>)?</summary>
+        public static bool IsExcluded(string upgradeName) => Upgrades.IsExcluded(upgradeName);
+
         /// <summary>The highest level research can take it to (1 = first purchase); 0 = no cap.</summary>
         public static int GetCap(string upgradeName)
         {

@@ -90,7 +90,13 @@ Game methods patched: `MoreShipUpgrades.Managers.UpgradeBus.BuildCustomNodes` (p
 
 ## Public API
 `LategameResearch.Api` (depend on `nine78.lategameresearch`): `GetResearchedUpgrades()`, `GetProjectId(upgradeName)` (for
-`CompanyRnD.Api.GetLevel`), `IsResearchProject(upgradeName)`, `GetCap(upgradeName)`. Best effort stability: documented,
+`CompanyRnD.Api.GetLevel`), `IsResearchProject(upgradeName)`, `GetCap(upgradeName)`.
+`ExcludeUpgrade(upgradeName, reason)`, `IncludeUpgrade(upgradeName, reason)`, `IsExcluded(upgradeName)` (0.1.3): take an
+upgrade out altogether. It isn't a research project (`CompanyRnD.Api.TurnOff` on its project, so not in `CRD PROJECTS`),
+`GetPurchaseableUpgradeNodes` leaves it out while the store builds its pages (whatever `StoreNotice` and `AlsoBuyInStore`
+say), `BuyUpgrade`/`CanBuyUpgrade` refuse it ("Not available: <reason>."), and `SingleSource` refuses every level up.
+Levels a save already has stay. Each mod's reason is kept on its own; it's out while any reason is left. Every player's
+game needs to call it (the store and the patches run on each game). Used by No Locked Doors (Locksmith, Smarter Lockpick). Best effort stability: documented,
 may change before 1.0.
 
 ## Testing

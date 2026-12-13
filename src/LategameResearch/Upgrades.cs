@@ -47,6 +47,38 @@ namespace LategameResearch
         internal static bool IsProject(string name) => Find(name)?.Node != null;
 
         static bool Same(string a, string b) => Norm(a) == Norm(b);
+
+        // ---------------- upgrades other mods take out (Api.ExcludeUpgrade, 0.1.3) ----------------
+        // by name, with each mod's reason: out while any reason is left. An excluded upgrade isn't a research project (its
+        // Company R&D project is turned off), isn't listed in the lgu store, can't be bought there, and nothing levels it up.
+        static readonly Dictionary<string, HashSet<string>> excluded = new Dictionary<string, HashSet<string>>();
+
+        internal static bool IsExcluded(string name) => name != null && excluded.ContainsKey(Norm(name));
+        internal static string ExcludedBecause(string name) =>
+            name != null && excluded.TryGetValue(Norm(name), out var why) ? string.Join("; ", why) : null;
+
+        /// <summary>Adds or takes away one mod's reason. True if the upgrade's state changed.</summary>
+        internal static bool SetExcluded(string name, string reason, bool exclude)
+        {
+            var key = Norm(name);
+            if (key.Length == 0) return false;
+            if (!excluded.TryGetValue(key, out var why))
+            {
+                if (!exclude) return false;
+                excluded[key] = why = new HashSet<string>();
+            }
+            bool was = why.Count > 0;
+            if (!(exclude ? why.Add(reason) : why.Remove(reason))) return false;
+            if (why.Count == 0) excluded.Remove(key);
+            if (was == why.Count > 0) return false;
+            var e = Find(name);
+            if (exclude && e != null) { e.Node = null; Crd.TurnOff(e.Id, true); }
+            // once Lategame Upgrades has built its list, work it all out again (a shown upgrade gets its node back; pairs)
+            if (Plugin.BuyInStore == null) return true;   // this mod didn't start (Company R&D too old): nothing more to do
+            if (UpgradeBus.Instance != null && (UpgradeApi.GetUpgradeNodes()?.Count ?? 0) > 0) Apply();
+            else if (e != null) Pairs.Apply();
+            return true;
+        }
         static string Norm(string s) => new string((s ?? "").Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
         static HashSet<string> List(string csv) => new HashSet<string>((csv ?? "").Split(',').Select(Norm).Where(s => s.Length > 0));
 
@@ -88,8 +120,8 @@ namespace LategameResearch
             var keep = List(Plugin.KeepCap.Value);
             foreach (var e in entries)
             {
-                e.Node = nodes.FirstOrDefault(n => n.OriginalName == e.Name);
-                Crd.TurnOff(e.Id, e.Node == null); // turned off in Lategame Upgrades' own settings: nothing to research
+                e.Node = IsExcluded(e.Name) ? null : nodes.FirstOrDefault(n => n.OriginalName == e.Name);
+                Crd.TurnOff(e.Id, e.Node == null); // turned off in Lategame Upgrades' own settings (or taken out by a mod): nothing to research
                 if (e.Node == null) continue;
                 e.Node.SharedUpgrade = true;       // research is crew-wide
                 Crd.SetMaxLevel(e.Id, Cap(e, keep));
@@ -147,10 +179,13 @@ namespace LategameResearch
 
         // ---------------- the lgu store doesn't sell them ----------------
         // past Lategame Upgrades' cap its store would price a refund at int.MaxValue (GetPreviousPrice): never let it
-        static bool Blocked(CustomTerminalNode node) => ForNode(node)?.Node != null && (!Plugin.BuyInStore.Value || node.CurrentUpgrade > node.MaxUpgrade);
+        static bool Blocked(CustomTerminalNode node) => node != null && (IsExcluded(node.OriginalName) ||
+            ForNode(node)?.Node != null && (!Plugin.BuyInStore.Value || node.CurrentUpgrade > node.MaxUpgrade));
 
         internal static string StoreLine(CustomTerminalNode node)
         {
+            var why = ExcludedBecause(node?.OriginalName);
+            if (why != null) return "Not available: " + why + ".";
             var e = ForNode(node);
             int lvl = e != null ? Crd.GetLevel(e.Id) : 0, cap = e != null ? Cap(e) : 0;
             return $"Researched at the Company R&D bench with scrap, not bought here. Level {lvl}" + (cap > 0 ? $" of {cap}." : " (no cap).");

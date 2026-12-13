@@ -27,7 +27,7 @@ Needs [Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/
 
 ![The lgu store says it's researched at Company R&D](https://raw.githubusercontent.com/9-7-8/LC_LategameResearch/main/docs/lgu-researched-here.png)
 
-For mod makers: a public API (`LategameResearch.Api`) to see which upgrades are research projects and their caps.
+For mod makers: a public API (`LategameResearch.Api`) to see which upgrades are research projects and their caps, and to take an upgrade out altogether (`ExcludeUpgrade`, 0.1.3).
 
 ## Testing
 Tested with automated in-game self-tests, alone and with two copies of the game over LAN. Not yet played by two people.

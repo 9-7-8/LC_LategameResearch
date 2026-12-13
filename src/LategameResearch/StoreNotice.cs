@@ -19,7 +19,7 @@ namespace LategameResearch
     internal static class StoreNotice
     {
         // only while the store builds its pages: GetPurchaseableUpgradeNodes is public API other mods may call too
-        [ThreadStatic] static bool building;
+        [ThreadStatic] static bool building, notice;
         [ThreadStatic] static int removed;
 
         static bool On => Plugin.StoreNotice.Value && !Plugin.BuyInStore.Value;
@@ -36,11 +36,11 @@ namespace LategameResearch
         [HarmonyPatch(typeof(UpgradeStoreApplication), nameof(UpgradeStoreApplication.Initialization))]
         static class Build
         {
-            static void Prefix() { building = On; removed = 0; }
+            static void Prefix() { building = true; notice = On; removed = 0; }
 
             static void Postfix(UpgradeStoreApplication __instance)
             {
-                bool all = building && removed > 0;
+                bool all = building && notice && removed > 0;
                 building = false;
                 // nothing left to sell: Lategame Upgrades built its "There are no upgrades for purchase." page; say why
                 if (!all || !(__instance.currentScreen is BoxedScreen box) || box.elements == null || box.elements.Length == 0) return;
@@ -58,7 +58,9 @@ namespace LategameResearch
             static void Postfix(List<CustomTerminalNode> __result)
             {
                 if (!building || __result == null) return;
-                removed += __result.RemoveAll(n => Upgrades.ForNode(n)?.Node != null);
+                // upgrades another mod took out (Api.ExcludeUpgrade) are never listed, whatever the settings
+                __result.RemoveAll(n => n != null && Upgrades.IsExcluded(n.OriginalName));
+                if (notice) removed += __result.RemoveAll(n => Upgrades.ForNode(n)?.Node != null);
             }
         }
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+- For other mods: `Api.ExcludeUpgrade(upgradeName, reason)` takes an upgrade out altogether. It isn't a research project
+  (not in `CRD PROJECTS`), the `lgu` store doesn't list or sell it, and nothing else levels it up. `Api.IncludeUpgrade`
+  brings it back; `Api.IsExcluded` asks. No Locked Doors uses it for Locksmith and Smarter Lockpick.
+
 ## 0.1.2
 - The `lgu` store leaves the researched upgrades out. When that's all of them, typing `lgu` shows a short page in the
   store's own style: "Lategame Upgrades are researched through Company R&D now", where to take the scrap, and which

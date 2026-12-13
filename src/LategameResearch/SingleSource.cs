@@ -18,7 +18,13 @@ namespace LategameResearch
         /// <summary>May this upgrade go up one level now? (Company R&amp;D sends the host's research levels to everyone.)</summary>
         internal static bool MayGoUp(CustomTerminalNode node, string how)
         {
-            if (node == null || Plugin.BuyInStore.Value) return true;
+            if (node == null) return true;
+            if (Upgrades.IsExcluded(node.OriginalName))
+            {
+                Plugin.Log.LogInfo($"{node.OriginalName}: {how} refused, it's taken out ({Upgrades.ExcludedBecause(node.OriginalName)})");
+                return false;
+            }
+            if (Plugin.BuyInStore.Value) return true;
             var e = Upgrades.ForNode(node);
             if (e?.Node == null) return true;                 // not researched here: Lategame Upgrades' own rules
             int have = Upgrades.LguLevel(e), researched = Crd.GetLevel(e.Id);

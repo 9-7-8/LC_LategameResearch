@@ -18,7 +18,7 @@ namespace LategameResearch
     [BepInDependency(LobbyCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.lategameresearch", Name = "Lategame Research", Version = "0.1.2";
+        public const string Guid = "nine78.lategameresearch", Name = "Lategame Research", Version = "0.1.3";
         internal const string CrdGuid = "nine78.companyrnd", LguGuid = "com.malco.lethalcompany.moreshipupgrades";
         internal const string Description = "Lategame Upgrades' upgrades are researched with scrap at Company R&D instead of bought, with no level cap.";
         internal static ManualLogSource Log;
