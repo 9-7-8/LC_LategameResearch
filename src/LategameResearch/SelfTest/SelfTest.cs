@@ -197,9 +197,15 @@ namespace LategameResearch
                 yield return Picture("lgu-store");
                 if (app != null)
                 {
+                    // 0.1.2: every upgrade is researched here, so the store's page says so instead of listing them
+                    string page = app.GetApplicationText() ?? "";
+                    Check(page.Contains("researched through Company R&D now"), "the store's page says they're researched through Company R&D", page.Length > 200 ? page.Substring(0, 200) : page);
                     app.BuyUpgrade(stim.Node, () => { });
                     yield return new WaitForSeconds(1f);
                     Check(Lgu("Stimpack") == 0, "choosing Stimpack in the store buys nothing");
+                    LguStore.Instance.HandleUpgrade(stim.Node);
+                    yield return new WaitForSeconds(1f);
+                    Check(Lgu("Stimpack") == 0, "asking Lategame Upgrades directly (HandleUpgrade, the host's ServerRpc) buys nothing either");
                     yield return Picture("lgu-researched-here");
                     Object.Destroy(InteractiveTerminalAPI.UI.InteractiveTerminalManager.Instance.gameObject);
                     yield return new WaitForSeconds(0.5f);

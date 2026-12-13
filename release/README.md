@@ -15,8 +15,10 @@ to the R&D bench and research Bigger Lungs, Stimpack, Hunter or Night Vision lev
   reason to visit a moon.
 - **No double upgrades.** Company R&D projects that a Lategame Upgrade already does (Featherfall and Reinforced Boots both
   cut fall damage) are hidden. Every pair has its own switch.
-- **The `lgu` store** still shows what each upgrade does, and tells you it's researched at the bench. Want both ways? One
-  setting.
+- **The `lgu` store** says it plainly: "Lategame Upgrades are researched through Company R&D now", and how to get
+  there. Upgrades you leave in the store are still sold there. Want the full list, or both ways? A setting each.
+- **Research is the only way up.** Nothing else of Lategame Upgrades' (another player's store, its scrap progression)
+  takes a researched upgrade past its researched level.
 - **Credits matter again.** Spend them on Company R&D's scrap store, moons and gear instead.
 
 Every setting is in the config file and in LethalConfig. Everyone in the lobby needs the mod; the host's settings count.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+- The `lgu` store leaves the researched upgrades out. When that's all of them, typing `lgu` shows a short page in the
+  store's own style: "Lategame Upgrades are researched through Company R&D now", where to take the scrap, and which
+  terminal page lists what researches what. Upgrades left in the store are still sold. New setting `StoreNotice` (on;
+  each player's own) to list them as before.
+- Research is the only way up: with `AlsoBuyInStore` off, a researched upgrade no longer goes past its researched level
+  through Lategame Upgrades' other paths (a player's game asking the host directly, its scrap progression modes). Before,
+  those could level it on top of research.
+
 ## 0.1.1
 - With Company R&D 0.18.0 or newer: an upgrade that another mod has already made a Company R&D project of (Swimming
   Lessons' Swimming and Sand Lessons) is left to that mod instead of becoming a second project, whichever mod loads first.

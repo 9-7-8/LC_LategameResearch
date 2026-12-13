@@ -18,8 +18,21 @@ Needs Company R&D 0.14.0 or newer and Lategame Upgrades (built against 3.14.3). 
 - **Which scrap feeds which upgrade:** nothing hand-made. Company R&D's even scrap spread gives every project without a
   recipe its share (the average number of kinds of scrap per project), from the scrap that feeds the fewest projects.
 - **Research = levels.** Level 1 is the first purchase. One-time upgrades have one level.
-- **The `lgu` store** still lists them (to read what they do), but choosing one says it's researched at Company R&D and
-  shows its level. Setting `AlsoBuyInStore` lets players buy them as well.
+- **The `lgu` store** (0.1.2) leaves the researched upgrades out of its list. With all of them researched here, typing
+  `lgu` shows a short page in the store's own box: "Lategame Upgrades are researched through Company R&D now", where to
+  take the scrap, and `RND PROJECTS` (`RND ITEMS` before Company R&D 0.18.0) to see which scrap researches what. Upgrades
+  left in the store (`LeaveInStore`) are listed and sold as usual. Setting `StoreNotice` (each player's own, on by default)
+  off: the store lists them as before, and choosing one says it's researched at Company R&D and shows its level. Setting
+  `AlsoBuyInStore` lets players buy them as well. The `lgu` command itself stays: hidden, typing it would only get the
+  terminal's "not a word" reply.
+- **Research is the only way up** (0.1.2). Lategame Upgrades can level an upgrade in other ways than its store screen: a
+  player's game asking the host directly (`HandleUpgradeServerRpc`, open to any client) and its scrap progression mode
+  (apparatus, chance per scrap, scrap contributions, nearest value at a new quota). Those never added to research, but they
+  could take an upgrade above its researched level. With `AlsoBuyInStore` off, a researched upgrade now only goes up while
+  its level is below the researched one: the host refuses other requests, and scrap progression skips researched upgrades
+  (a met quota in nearest-value mode then levels nothing). Levels a save already had are kept, and nothing goes down.
+  Keep `AlsoBuyInStore` the same for every player: with it on for a player but off for the host, that player's store
+  would take the credits and the host would refuse the level.
 - **Caps** (`Caps`): `Unlimited` (default) lets you research as far as you like, except where more levels would break
   something or do nothing (below). `LategameUpgrades` keeps Lategame Upgrades' own number of levels. A list keeps the cap
   for single upgrades.
@@ -56,6 +69,13 @@ Every other tier upgrade keeps getting better forever (for example Stimpack: 20 
   an upgrade whose node is below `CompanyRnD.Api.GetLevel` goes up one level through
   `MoreShipUpgrades.API.UpgradeApi.TriggerUpgradeRankup`, Lategame Upgrades' own path for a purchase: it reaches every
   player and Lategame Upgrades saves it. It waits for each level to land before asking again, and never takes a level away.
+- **`UpgradeStoreApplication.Initialization` prefix/postfix and `UpgradeApi.GetPurchaseableUpgradeNodes` postfix**
+  (`StoreNotice.cs`): only while the store builds its pages, the researched upgrades are taken out of the list; if that
+  empties it, the text of Lategame Upgrades' own "There are no upgrades for purchase." page is swapped for the notice
+  (its title, box and Leave stay).
+- **`LguStore.HandleUpgradeServerRpc` prefix** (host's run of the RPC only), **`ItemProgressionManager.RankUpUpgrade`
+  prefix** and **`ItemProgressionManager.SelectNearestValueUpgrade` postfix** (`SingleSource.cs`): a researched upgrade
+  goes up only while Lategame Upgrades' level is below `CompanyRnD.Api.GetLevel`; downgrades pass.
 - **`UpgradeStoreApplication.BuyUpgrade` prefix:** for a researched upgrade, shows Lategame Upgrades' own error screen
   ("Researched at the Company R&D bench with scrap, not bought here. Level 2 (no cap).") instead of the purchase menu.
   **`UpgradeStoreApplication.CanBuyUpgrade` prefix:** reports it as not buyable. Both also refuse an upgrade past Lategame
@@ -63,8 +83,10 @@ Every other tier upgrade keeps getting better forever (for example Stimpack: 20 
 
 Game methods patched: `MoreShipUpgrades.Managers.UpgradeBus.BuildCustomNodes` (postfix),
 `MoreShipUpgrades.Managers.LguStore.Awake` (postfix, records the time),
-`MoreShipUpgrades.UI.Application.UpgradeStoreApplication.BuyUpgrade` and `.CanBuyUpgrade` (prefixes). Nothing in the
-base game.
+`MoreShipUpgrades.UI.Application.UpgradeStoreApplication.BuyUpgrade` and `.CanBuyUpgrade` (prefixes), `.Initialization`
+(prefix, postfix, finalizer), `MoreShipUpgrades.API.UpgradeApi.GetPurchaseableUpgradeNodes` (postfix),
+`MoreShipUpgrades.Managers.LguStore.HandleUpgradeServerRpc` (prefix), `MoreShipUpgrades.Managers.ItemProgressionManager.RankUpUpgrade`
+(prefix) and `.SelectNearestValueUpgrade` (postfix). Nothing in the base game.
 
 ## Public API
 `LategameResearch.Api` (depend on `nine78.lategameresearch`): `GetResearchedUpgrades()`, `GetProjectId(upgradeName)` (for
@@ -81,7 +103,8 @@ AlsoBuyInStore), opened through the real terminal; research to level 2 giving St
 to level 6 going past Lategame Upgrades' 4 with 120 more health, and not going further on its own; a lower research level
 never taking a level away; Beekeeper held at its cap; a one-time upgrade (Walkie GPS) unlocked once; Lategame Upgrades'
 save holding the level past its cap; and over LAN, the joiner getting the host's levels with the health, the unlock, the
-hidden pairs and the store block. Not yet played by two people.
+hidden pairs and the store block. Not yet played by two people. 0.1.2 adds two checks (the store's page names Company R&D;
+asking Lategame Upgrades directly buys nothing); 0.1.2 is built and checked in code, not run in the game yet.
 
 ![The lgu store says it's researched at Company R&D](docs/lgu-researched-here.png)
 
@@ -96,4 +119,4 @@ hidden pairs and the store block. Not yet played by two people.
 </details>
 
 ## Credits
-Code: GPL-3.0. No code from Lategame Upgrades; it calls Lategame Upgrades' public API and patches four of its methods.
+Code: GPL-3.0. No code from Lategame Upgrades; it calls Lategame Upgrades' public API and patches nine of its methods.
