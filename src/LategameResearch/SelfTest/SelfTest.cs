@@ -217,7 +217,7 @@ namespace LategameResearch
                 {
                     // 0.1.2: every upgrade is researched here, so the store's page says so instead of listing them
                     string page = app.GetApplicationText() ?? "";
-                    Check(page.Contains("researched through Company R&D now") && page.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0 && page.IndexOf("exception", StringComparison.OrdinalIgnoreCase) < 0,
+                    Check(System.Text.RegularExpressions.Regex.Replace(page, @"[\s\u2500-\u257F]+", " ").Contains("researched through Company R&D now") && page.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0 && page.IndexOf("exception", StringComparison.OrdinalIgnoreCase) < 0,
                         "the store's page is the StoreNotice (researched through Company R&D), not an error", page.Length > 200 ? page.Substring(0, 200).Replace('\n', ' ') : page.Replace('\n', ' '));
                     app.BuyUpgrade(stim.Node, () => { });
                     yield return new WaitForSeconds(1f);
