@@ -28,6 +28,7 @@ namespace LategameResearch
         static string[] Args => Environment.GetCommandLineArgs();
         static bool Has(string a) => Args.Contains(a);
         static int passes, fails, pictures;
+        static string firstFail;
         static bool guard;
 
         internal static void Init(GameObject host)
@@ -45,9 +46,16 @@ namespace LategameResearch
         static void Fact(string s) => Plugin.Log.LogInfo("LR FACT " + s);
         static void Check(bool ok, string name, string detail = "")
         {
-            if (ok) passes++; else fails++;
-            Plugin.Log.LogInfo($"LR {(ok ? "PASS" : "FAIL")} {name}{(detail != "" ? " (" + detail + ")" : "")}");
+            if (ok) passes++; else { fails++; firstFail ??= name; }
+            Plugin.Log.LogInfo($"LR {(ok ? "PASS" : "FAIL")} {name}{(detail != "" ? ": " + detail : "")}");
             File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "lr-selftest.txt"), $"passed {passes}\nfailed {fails}\n");
+        }
+
+        /// <summary>The one last line the harness reads.</summary>
+        static void Result()
+        {
+            Plugin.Log.LogInfo(fails == 0 && passes > 0 ? $"LR RESULT PASSED ({passes} checks)"
+                : $"LR RESULT FAILED: {(fails == 0 ? "no checks ran" : $"{fails} of {passes + fails} failed, first: {firstFail}")}");
         }
 
         // ---------------- Company R&D's research, set by hand ----------------
@@ -147,6 +155,16 @@ namespace LategameResearch
                     nodes = nodes.Except(others).ToList();
                 }
                 Fact($"Lategame Upgrades nodes = {nodes.Count}, projects here = {Upgrades.Count}, with a node = {mine.Count}");
+                // the mapped list isn't empty (62 projects in the D24 smoke)
+                Check(Upgrades.Count > 0 && mine.Count > 0 && Api.GetResearchedUpgrades().Length > 0, "upgrades mapped to research projects", $"{Upgrades.Count} projects, {mine.Count} with a node");
+                // No Locked Doors (soft) takes Locksmith and Smarter Lockpick out through Api.ExcludeUpgrade
+                var nld = new[] { "Locksmith", "Smarter Lockpick" };
+                if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("nine78.nolockeddoors"))
+                    Check(nld.All(n => Api.IsExcluded(n) && !Api.IsResearchProject(n) && !Api.GetResearchedUpgrades().Contains(n)),
+                        "No Locked Doors excludes Locksmith and Smarter Lockpick", string.Join(", ", nld.Select(n => $"{n} excluded={Api.IsExcluded(n)} project={Api.IsResearchProject(n)}")));
+                else Fact("No Locked Doors not loaded: its exclusion check skipped");
+                // excluded upgrades have no node here, so they're left out of the next count
+                nodes = nodes.Where(n => !Upgrades.IsExcluded(n.OriginalName)).ToList();
                 Check(nodes.Count > 40 && nodes.All(n => Upgrades.ForNode(n)?.Node == n), "every Lategame Upgrades upgrade is a Company R&D project", $"{mine.Count}/{nodes.Count}");
                 Check(mine.All(e => Crd.IsOn(e.Id)), "every project is on in Company R&D");
                 Check(mine.All(e => e.Node.SharedUpgrade), "every upgrade is crew-wide");
@@ -199,7 +217,8 @@ namespace LategameResearch
                 {
                     // 0.1.2: every upgrade is researched here, so the store's page says so instead of listing them
                     string page = app.GetApplicationText() ?? "";
-                    Check(page.Contains("researched through Company R&D now"), "the store's page says they're researched through Company R&D", page.Length > 200 ? page.Substring(0, 200) : page);
+                    Check(page.Contains("researched through Company R&D now") && page.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0 && page.IndexOf("exception", StringComparison.OrdinalIgnoreCase) < 0,
+                        "the store's page is the StoreNotice (researched through Company R&D), not an error", page.Length > 200 ? page.Substring(0, 200).Replace('\n', ' ') : page.Replace('\n', ' '));
                     app.BuyUpgrade(stim.Node, () => { });
                     yield return new WaitForSeconds(1f);
                     Check(Lgu("Stimpack") == 0, "choosing Stimpack in the store buys nothing");
@@ -215,10 +234,13 @@ namespace LategameResearch
 
                 // ---- research levels it up, past Lategame Upgrades' cap ----
                 int hp = Me.health, lguMax = stim.Node.MaxUpgrade + 1;
+                Check(Lgu("Stimpack") <= Crd.GetLevel(stim.Id), "Stimpack's Lategame Upgrades level isn't above its research level before research", $"lgu {Lgu("Stimpack")}, research {Crd.GetLevel(stim.Id)}");
                 Research(stim.Id, 2);
                 yield return Until(() => Lgu("Stimpack") >= 2, 15f);
                 Check(Lgu("Stimpack") == 2 && Saved("Stimpack") == 1, "research to level 2 gives Stimpack level 2 in Lategame Upgrades", $"level {Lgu("Stimpack")}, saved {Saved("Stimpack")}");
                 Check(Me.health == hp + 40, "and 40 more health (20 + 20)", $"{hp} -> {Me.health}");
+                yield return new WaitForSeconds(3f);
+                Check(Lgu("Stimpack") <= Crd.GetLevel(stim.Id), "Stimpack's Lategame Upgrades level never goes above its research level", $"lgu {Lgu("Stimpack")}, research {Crd.GetLevel(stim.Id)}");
                 Research(stim.Id, lguMax + 2);
                 yield return Until(() => Lgu("Stimpack") >= lguMax + 2, 25f);
                 Check(Lgu("Stimpack") == lguMax + 2, $"research to level {lguMax + 2} goes past Lategame Upgrades' {lguMax}", Lgu("Stimpack").ToString());
@@ -250,6 +272,7 @@ namespace LategameResearch
                 Check(save != null && save.upgradeLevels.GetValueOrDefault("Stimpack", -1) == lguMax + 1 && save.activeUpgrades.GetValueOrDefault("Stimpack"),
                     "Lategame Upgrades' save holds Stimpack's level past its cap", save == null ? "none" : save.upgradeLevels.GetValueOrDefault("Stimpack", -1).ToString());
                 Fact("solo part done");
+                Result();
                 guard = false;
             }
 
@@ -267,6 +290,7 @@ namespace LategameResearch
                 Check(!Crd.IsOn("featherfall") && Crd.IsOn("v_tzp"), "host: pairs as she picked");
                 yield return new WaitForSeconds(40f);
                 Fact("host part done");
+                Result();
                 guard = false;
             }
 
@@ -283,6 +307,7 @@ namespace LategameResearch
                 Check(!Crd.IsOn("featherfall") && !Crd.IsOn("exo") && Crd.IsOn("v_tzp"), "joiner: the host's hidden pairs arrived");
                 Check(!CanBuy(stim.Node), "joiner: the lgu store won't sell it");
                 Fact("joiner part done");
+                Result();
                 guard = false;
             }
         }
