@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.1.4 (2026-12-18, not released; code only, not run in the game yet)
+## 0.1.4
+Released as a pre-release on 2026-12-19.
 - While a lobby is closing, the host no longer asks Lategame Upgrades for a level up (it threw a KeyNotFoundException in
   `LguStore.UpdateUpgrades` as its store was taken down). Levels still owed are asked for again in the next lobby.
 
