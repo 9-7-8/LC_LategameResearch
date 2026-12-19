@@ -163,6 +163,9 @@ namespace LategameResearch
                 var nm = NetworkManager.Singleton;
                 // Lategame Upgrades puts its saved levels back 4 s after the store starts (WaitForUpgradeObject); wait past that
                 if (nm == null || !nm.IsHost || LguStore.Instance == null || storeSince < 0f || Time.realtimeSinceStartup - storeSince < 8f) return;
+                // 0.1.4: nothing while the lobby is closing (Lategame Upgrades' store is being taken down: a level up then threw
+                // KeyNotFoundException in LguStore.UpdateUpgrades); levels still owed are asked for again in the next lobby
+                if (nm.ShutdownInProgress || !nm.IsListening || GameNetworkManager.Instance == null || GameNetworkManager.Instance.isDisconnecting) { pending.Clear(); return; }
                 if (StartOfRound.Instance == null || GameNetworkManager.Instance?.localPlayerController == null) return;
                 foreach (var e in entries)
                 {
