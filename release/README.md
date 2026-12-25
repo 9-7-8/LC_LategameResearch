@@ -37,15 +37,7 @@ an upgrade out altogether. See the [developer notes](https://github.com/9-7-8/LC
 ## Testing
 Tested with automated in-game self-tests, alone and with two copies of the game over LAN. Not yet played by two people.
 
-<details><summary>Every test run</summary>
-
-| Date | Run | Setup | Result |
-|---|---|---|---|
-| 2026-12-09 | Self-test (Experimentation) | One player; Core essentials (with Lategame Upgrades 3.14.3), Blame Finder 0.2.2, Company R&D 0.14.0 | 34/34 checks; 0 errors from this mod |
-| 2026-12-09 | Two players, LAN (Experimentation) | Same, two copies of the game | 9/9: the joiner gets the host's researched levels past the cap with their effect, the hidden pairs and the store block; 0 differences between the two games |
-| 2026-12-12 | Self-test, 0.1.1 (Experimentation) | One player; Core essentials (Lategame Upgrades 3.14.3), Blame Finder, Company R&D 0.18.0, Swimming Lessons 0.2.0 | 35/35 checks; Swimming and Sand Lessons stay Swimming Lessons' projects (no second one here); 0 errors from this mod |
-
-</details>
+Every test run: [developer notes](https://github.com/9-7-8/LC_LategameResearch/blob/HEAD/DEVELOPERS.md#testing).
 
 Licence: [GPL-3.0](https://github.com/9-7-8/LC_LategameResearch/blob/HEAD/LICENSE). No code from Lategame Upgrades (by malco); it
 calls Lategame Upgrades' public API.
