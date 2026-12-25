@@ -25,7 +25,7 @@
     <Reference Include="LethalConfig"><HintPath>$(Pack)\BepInEx\plugins\AinaVT-LethalConfig\LethalConfig\LethalConfig.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="LobbyCompatibility"><HintPath>$(Pack)\BepInEx\plugins\BMX-LobbyCompatibility\LobbyCompatibility\BMX.LobbyCompatibility.dll</HintPath><Private>false</Private></Reference>
     <!-- the two hard dependencies: Company R&amp;D (the sibling folder's build, 0.14.0+) and Lategame Upgrades with its terminal UI library -->
-    <Reference Include="CompanyRnD"><HintPath>..\..\..\lethal-company\src\CompanyRnD\bin\Debug\netstandard2.1\CompanyRnD.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="CompanyRnD"><HintPath>..\..\..\company-rnd\src\CompanyRnD\bin\Debug\netstandard2.1\CompanyRnD.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MoreShipUpgrades" Publicize="true"><HintPath>$(Pack)\BepInEx\plugins\malco-Lategame_Upgrades\MoreShipUpgrades\MoreShipUpgrades.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="InteractiveTerminalAPI" Publicize="true"><HintPath>$(Pack)\BepInEx\plugins\WhiteSpike-Interactive_Terminal_API\InteractiveTerminalAPI\InteractiveTerminalAPI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BepInEx"><HintPath>$(Pack)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
