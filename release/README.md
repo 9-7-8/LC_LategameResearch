@@ -2,7 +2,7 @@
 
 **Your upgrades, earned with scrap, not bought with credits.**
 
-Lategame Upgrades gives you 60+ ship and crew upgrades, but late in a run you just buy them all and the money stops
+Lategame Upgrades gives you 60+ ship and crew upgrades, but late in a run you buy them all and the money stops
 meaning anything. Lategame Research turns every one of them into a **Company R&D research project**: bring the right scrap
 to the R&D bench and research Bigger Lungs, Stimpack, Hunter or Night Vision level by level, for the whole crew.
 
@@ -21,13 +21,18 @@ to the R&D bench and research Bigger Lungs, Stimpack, Hunter or Night Vision lev
   takes a researched upgrade past its researched level.
 - **Credits matter again.** Spend them on Company R&D's scrap store, moons and gear instead.
 
-Every setting is in the config file and in LethalConfig. Everyone in the lobby needs the mod; the host's settings count.
-Needs [Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/) 0.14.0+ and
-[Lategame Upgrades](https://thunderstore.io/c/lethal-company/p/malco/Lategame_Upgrades/).
+## Good to know
+
+- Needs Lethal Company v81, [Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/) 0.14.0 or newer and
+  [Lategame Upgrades](https://thunderstore.io/c/lethal-company/p/malco/Lategame_Upgrades/).
+- Everyone in the lobby needs the mod. The host's research and settings count.
+- Every setting is in the config file and in LethalConfig.
+- If you let players buy in the store as well (`AlsoBuyInStore`), keep that setting the same for everyone.
 
 ![The lgu store says it's researched at Company R&D](https://raw.githubusercontent.com/9-7-8/LC_LategameResearch/main/docs/lgu-researched-here.png)
 
-For mod makers: a public API (`LategameResearch.Api`) to see which upgrades are research projects and their caps, and to take an upgrade out altogether (`ExcludeUpgrade`, 0.1.3).
+For mod makers: a public API (`LategameResearch.Api`) to see which upgrades are research projects and their caps, and to take
+an upgrade out altogether. See the [developer notes](https://github.com/9-7-8/LC_LategameResearch/blob/HEAD/DEVELOPERS.md).
 
 ## Testing
 Tested with automated in-game self-tests, alone and with two copies of the game over LAN. Not yet played by two people.
@@ -41,3 +46,6 @@ Tested with automated in-game self-tests, alone and with two copies of the game 
 | 2026-12-12 | Self-test, 0.1.1 (Experimentation) | One player; Core essentials (Lategame Upgrades 3.14.3), Blame Finder, Company R&D 0.18.0, Swimming Lessons 0.2.0 | 35/35 checks; Swimming and Sand Lessons stay Swimming Lessons' projects (no second one here); 0 errors from this mod |
 
 </details>
+
+Licence: [GPL-3.0](https://github.com/9-7-8/LC_LategameResearch/blob/HEAD/LICENSE). No code from Lategame Upgrades (by malco); it
+calls Lategame Upgrades' public API.
