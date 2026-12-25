@@ -34,10 +34,16 @@ namespace LategameResearch
         internal static IReadOnlyList<Entry> All => entries;
         internal static int Count => entries.Count;
 
+        static readonly Version oldestCrd = new Version(0, 14, 0);   // Api.AddLevels with no cap, SetMaxLevel, TurnOff and IsOn came in it
+        const string IdPrefix = "lgu_";             // Company R&D saves research under the project id: never change it
+        const float CheckEvery = 1f;                // seconds between the host's looks at the levels
+        const float SavedLevelsWait = 8f;           // seconds after the store starts before the first look (see Sync.Update)
+        const float LevelUpWait = 5f;               // seconds a level up gets to arrive before it's asked for again
+
         internal static bool CrdIsNewEnough(out Version v)
         {
             v = Chainloader.PluginInfos.TryGetValue(Plugin.CrdGuid, out var info) ? info.Metadata.Version : new Version(0, 0);
-            return v >= new Version(0, 14, 0);
+            return v >= oldestCrd;
         }
 
         internal static Entry Find(string name) => entries.FirstOrDefault(e => Same(e.Name, name));
@@ -48,7 +54,7 @@ namespace LategameResearch
 
         static bool Same(string a, string b) => Norm(a) == Norm(b);
 
-        // ---------------- upgrades other mods take out (Api.ExcludeUpgrade, 0.1.3) ----------------
+        // ---------------- upgrades other mods take out (Api.ExcludeUpgrade) ----------------
         // by name, with each mod's reason: out while any reason is left. An excluded upgrade isn't a research project (its
         // Company R&D project is turned off), isn't listed in the lgu store, can't be bought there, and nothing levels it up.
         static readonly Dictionary<string, HashSet<string>> excluded = new Dictionary<string, HashSet<string>>();
@@ -91,10 +97,10 @@ namespace LategameResearch
             {
                 var name = UpgradeName(t);
                 if (name == null || skip.Contains(Norm(name)) || Find(name) != null) continue;
-                // api review A5: an upgrade another mod already made a Company R&D project of (Swimming Lessons adds its lessons
+                // an upgrade another mod already made a Company R&D project of (Swimming Lessons adds its lessons
                 // to Lategame Upgrades and to Company R&D) stays that mod's, whichever mod loaded first. Company R&D 0.18.0+.
                 if (askCrd && CrdApi.HasProject(name)) { Plugin.Log.LogInfo($"{name} is already a Company R&D project (another mod's): left to that mod"); continue; }
-                var e = new Entry { Name = name, Id = "lgu_" + Norm(name), Tier = typeof(TierUpgrade).IsAssignableFrom(t) };
+                var e = new Entry { Name = name, Id = IdPrefix + Norm(name), Tier = typeof(TierUpgrade).IsAssignableFrom(t) };
                 // no cap yet: the real one is set once Lategame Upgrades has built its list (Apply)
                 if (Crd.AddLevels(e.Id, name, Effects.For(name), null, null, e.Tier ? 0 : 1, null)) entries.Add(e);
                 else Plugin.Log.LogWarning($"Company R&D refused the project {name}: is the name taken?");
@@ -109,6 +115,7 @@ namespace LategameResearch
         }
 
         // ---------------- Lategame Upgrades built its list ----------------
+        // Patched because the upgrade nodes only exist from here (every game, after the host's settings arrive)
         [HarmonyPatch(typeof(UpgradeBus), nameof(UpgradeBus.BuildCustomNodes))]
         static class AfterBuild { static void Postfix() => Apply(); }
 
@@ -153,17 +160,18 @@ namespace LategameResearch
             // a level up goes through RPCs: wait for it to land before asking again, so nothing is levelled twice
             readonly Dictionary<Entry, (int from, float until)> pending = new Dictionary<Entry, (int, float)>();
 
+            // Patched to know when Lategame Upgrades' store started: its saved levels come back a few seconds later
             [HarmonyPatch(typeof(LguStore), "Awake")]
             static class StoreAwake { static void Postfix() => storeSince = Time.realtimeSinceStartup; }
 
             void Update()
             {
                 if (Time.realtimeSinceStartup < next) return;
-                next = Time.realtimeSinceStartup + 1f;
+                next = Time.realtimeSinceStartup + CheckEvery;
                 var nm = NetworkManager.Singleton;
                 // Lategame Upgrades puts its saved levels back 4 s after the store starts (WaitForUpgradeObject); wait past that
-                if (nm == null || !nm.IsHost || LguStore.Instance == null || storeSince < 0f || Time.realtimeSinceStartup - storeSince < 8f) return;
-                // 0.1.4: nothing while the lobby is closing (Lategame Upgrades' store is being taken down: a level up then threw
+                if (nm == null || !nm.IsHost || LguStore.Instance == null || storeSince < 0f || Time.realtimeSinceStartup - storeSince < SavedLevelsWait) return;
+                // nothing while the lobby is closing (Lategame Upgrades' store is being taken down: a level up then throws
                 // KeyNotFoundException in LguStore.UpdateUpgrades); levels still owed are asked for again in the next lobby
                 if (nm.ShutdownInProgress || !nm.IsListening || GameNetworkManager.Instance == null || GameNetworkManager.Instance.isDisconnecting) { pending.Clear(); return; }
                 if (StartOfRound.Instance == null || GameNetworkManager.Instance?.localPlayerController == null) return;
@@ -173,7 +181,7 @@ namespace LategameResearch
                     int want = Crd.GetLevel(e.Id), have = LguLevel(e);
                     if (want <= have) { pending.Remove(e); continue; }
                     if (pending.TryGetValue(e, out var p) && p.from == have && Time.realtimeSinceStartup < p.until) continue;
-                    pending[e] = (have, Time.realtimeSinceStartup + 5f);
+                    pending[e] = (have, Time.realtimeSinceStartup + LevelUpWait);
                     Plugin.Log.LogInfo($"{e.Name}: researched to level {want}, Lategame Upgrades has {have}; one level up");
                     UpgradeApi.TriggerUpgradeRankup(e.Node);
                 }
@@ -194,6 +202,7 @@ namespace LategameResearch
             return $"Researched at the Company R&D bench with scrap, not bought here. Level {lvl}" + (cap > 0 ? $" of {cap}." : " (no cap).");
         }
 
+        // Patched because choosing an upgrade in the store comes through here: a researched one gets the store's own error page
         [HarmonyPatch(typeof(UpgradeStoreApplication), nameof(UpgradeStoreApplication.BuyUpgrade))]
         static class NoBuying
         {
@@ -205,6 +214,7 @@ namespace LategameResearch
             }
         }
 
+        // Patched because the store asks this before taking credits: a researched upgrade is never buyable
         [HarmonyPatch(typeof(UpgradeStoreApplication), "CanBuyUpgrade")]
         static class NotBuyable
         {

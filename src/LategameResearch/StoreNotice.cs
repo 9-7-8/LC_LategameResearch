@@ -33,6 +33,8 @@ namespace LategameResearch
             yield return "Type " + (CrdApi.Has018 ? "RND PROJECTS" : "RND ITEMS") + " to see which scrap researches what.";
         }
 
+        // Patched because this is where the store builds its pages: the list is only trimmed in between, and the "no upgrades"
+        // page it then builds gets the notice. The finalizer makes sure a failed build doesn't leave the trimming on
         [HarmonyPatch(typeof(UpgradeStoreApplication), nameof(UpgradeStoreApplication.Initialization))]
         static class Build
         {
@@ -52,6 +54,7 @@ namespace LategameResearch
             static Exception Finalizer(Exception __exception) { building = false; return __exception; }
         }
 
+        // Patched because the store takes its list from here: researched and taken-out upgrades are left out of it
         [HarmonyPatch(typeof(UpgradeApi), nameof(UpgradeApi.GetPurchaseableUpgradeNodes))]
         static class Listed
         {

@@ -229,7 +229,7 @@ namespace LategameResearch
                     Object.Destroy(InteractiveTerminalAPI.UI.InteractiveTerminalManager.Instance.gameObject);
                     yield return new WaitForSeconds(0.5f);
                 }
-                try { term.QuitTerminal(); } catch { }
+                try { term.QuitTerminal(); } catch (Exception) { /* closing is only tidying up: the checks after it don't need it */ }
                 yield return new WaitForSeconds(1f);
 
                 // ---- research levels it up, past Lategame Upgrades' cap ----

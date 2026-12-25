@@ -18,11 +18,17 @@ namespace LategameResearch
     [BepInDependency(LobbyCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.lategameresearch", Name = "Lategame Research", Version = "0.1.4";
+        /// <summary>The plugin's GUID, for [BepInDependency].</summary>
+        public const string Guid = "nine78.lategameresearch";
+        /// <summary>The plugin's name as BepInEx shows it.</summary>
+        public const string Name = "Lategame Research";
+        /// <summary>The plugin's version.</summary>
+        public const string Version = "0.1.5";
         internal const string CrdGuid = "nine78.companyrnd", LguGuid = "com.malco.lethalcompany.moreshipupgrades";
         internal const string Description = "Lategame Upgrades' upgrades are researched with scrap at Company R&D instead of bought, with no level cap.";
         internal static ManualLogSource Log;
 
+        /// <summary>How far research can take an upgrade: as far as is safe, or Lategame Upgrades' own number of levels.</summary>
         public enum CapMode { Unlimited, LategameUpgrades }
         internal static ConfigEntry<bool> BuyInStore, StoreNotice;
         internal static ConfigEntry<CapMode> Caps;
@@ -58,6 +64,7 @@ namespace LategameResearch
 #if DEBUG
             SelfTest.Init(host);
 #endif
+            // the settings that take effect without a restart
             LethalConfigSupport.TryRegister(Config, Description, Logger,
                 "General/AlsoBuyInStore", "General/StoreNotice", "General/Caps", "Upgrades/KeepLategameUpgradesCap",
                 "Superseded/HideFeatherfall", "Superseded/HideHoardingExoskeleton", "Superseded/HideLockpickerUpgrades", "Superseded/HideZapGunUpgrades",

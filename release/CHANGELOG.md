@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.5
+- Code clean-up; no change in behaviour.
+
 ## 0.1.4
 Released as a pre-release on 2026-12-19.
 - While a lobby is closing, the host no longer asks Lategame Upgrades for a level up (it threw a KeyNotFoundException in

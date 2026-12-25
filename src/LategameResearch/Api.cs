@@ -7,6 +7,9 @@ namespace LategameResearch
     /// stability: may change before 1.0.</summary>
     public static class Api
     {
+        // the reason kept for a mod that gave none; shown in the store ("Not available: another mod.")
+        const string NoReason = "another mod";
+
         /// <summary>Every upgrade that is a Company R&amp;D project here (and on in Lategame Upgrades, once it has built its list).</summary>
         public static string[] GetResearchedUpgrades() => Upgrades.All.Where(e => e.Node != null).Select(e => e.Name).ToArray();
 
@@ -16,7 +19,7 @@ namespace LategameResearch
         /// <summary>Is this upgrade researched at Company R&amp;D instead of bought?</summary>
         public static bool IsResearchProject(string upgradeName) => Upgrades.IsProject(upgradeName);
 
-        /// <summary>For another mod (0.1.3): takes an upgrade out, giving the reason (your mod's name and why, e.g. "No Locked
+        /// <summary>For another mod: takes an upgrade out, giving the reason (your mod's name and why, e.g. "No Locked
         /// Doors: no locked doors"). It isn't a research project any more (its Company R&amp;D project is turned off, so it's
         /// not in CRD PROJECTS), the lgu store doesn't list it or sell it (whatever AlsoBuyInStore says), and Lategame
         /// Upgrades' other ways (scrap progression, a player's game asking the host) don't level it up. Levels a save already
@@ -26,7 +29,7 @@ namespace LategameResearch
         public static bool ExcludeUpgrade(string upgradeName, string reason)
         {
             if (string.IsNullOrEmpty(upgradeName)) return false;
-            reason = string.IsNullOrEmpty(reason) ? "another mod" : reason;
+            reason = string.IsNullOrEmpty(reason) ? NoReason : reason;
             if (Upgrades.SetExcluded(upgradeName, reason, true)) Plugin.Log.LogInfo($"{upgradeName} taken out: {reason}");
             return true;
         }
@@ -36,7 +39,7 @@ namespace LategameResearch
         public static bool IncludeUpgrade(string upgradeName, string reason)
         {
             if (string.IsNullOrEmpty(upgradeName)) return false;
-            if (Upgrades.SetExcluded(upgradeName, string.IsNullOrEmpty(reason) ? "another mod" : reason, false)) Plugin.Log.LogInfo($"{upgradeName} is back");
+            if (Upgrades.SetExcluded(upgradeName, string.IsNullOrEmpty(reason) ? NoReason : reason, false)) Plugin.Log.LogInfo($"{upgradeName} is back");
             return true;
         }
 

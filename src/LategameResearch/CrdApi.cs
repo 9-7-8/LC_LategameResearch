@@ -5,7 +5,7 @@ using Crd = CompanyRnD.Api;
 
 namespace LategameResearch
 {
-    /// <summary>Company R&amp;D's API calls that came in 0.18.0 (api review A3 and A5). This mod still runs with 0.14.0 and up,
+    /// <summary>Company R&amp;D's API calls that came in 0.18.0. This mod still runs with 0.14.0 and up,
     /// so each call sits in its own method that's only compiled when it runs: ask <see cref="Has018"/> first. With an older
     /// Company R&amp;D the callers keep their old way.</summary>
     internal static class CrdApi

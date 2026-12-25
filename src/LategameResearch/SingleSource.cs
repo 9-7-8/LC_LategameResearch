@@ -6,13 +6,13 @@ using Crd = CompanyRnD.Api;
 
 namespace LategameResearch
 {
-    /// <summary>Research is the only way up for a researched upgrade (0.1.2). Lategame Upgrades has other ways to level an
+    /// <summary>Research is the only way up for a researched upgrade. Lategame Upgrades has other ways to level an
     /// upgrade besides its store screen: a player's game asking the host directly (HandleUpgradeServerRpc, which any client
     /// may call), and its scrap progression mode (ItemProgressionManager: apparatus, chance per scrap, scrap contributions,
-    /// nearest value at a new quota). Without this they gave levels on top of what was researched: not added to research,
-    /// but research was no longer the only source. Now (requests on the host, scrap progression wherever it
-    /// runs), while <c>AlsoBuyInStore</c> is off, a researched upgrade only goes up while Lategame Upgrades' level is below the researched level, which is
-    /// exactly when the host loop raises it. Taking levels away (downgrades) is left alone.</summary>
+    /// nearest value at a new quota). Left alone, they give levels on top of what was researched. So (requests on the host,
+    /// scrap progression wherever it runs), while <c>AlsoBuyInStore</c> is off, a researched upgrade only goes up while
+    /// Lategame Upgrades' level is below the researched level, which is exactly when the host loop raises it. Taking levels
+    /// away (downgrades) is left alone.</summary>
     internal static class SingleSource
     {
         /// <summary>May this upgrade go up one level now? (Company R&amp;D sends the host's research levels to everyone.)</summary>
@@ -35,27 +35,29 @@ namespace LategameResearch
 
         static bool IsHostSide(NetworkBehaviour b) => b != null && b.IsServer;
 
-        // a player's game asking for a level (the store, Lategame Upgrades' API, or another mod). Only the host's run of the
-        // RPC (exec stage 1 on the server) is stopped; its handler resets the stage afterwards either way
+        const int ServerStage = 1;   // Netcode's __rpc_exec_stage while the RPC's body is running on the host
+
+        // Patched because this is how a player's game asks for a level (the store, Lategame Upgrades' API, or another mod).
+        // Only the host's run of the RPC is stopped; its handler resets the stage afterwards either way
         [HarmonyPatch(typeof(LguStore), nameof(LguStore.HandleUpgradeServerRpc))]
         static class Asked
         {
             static bool Prefix(LguStore __instance, string name, bool downgrade)
             {
-                if (downgrade || (int)__instance.__rpc_exec_stage != 1 || !IsHostSide(__instance)) return true;
+                if (downgrade || (int)__instance.__rpc_exec_stage != ServerStage || !IsHostSide(__instance)) return true;
                 return MayGoUp(UpgradeBus.Instance?.GetUpgradeNode(name), "a level up asked for by a player");
             }
         }
 
-        // Lategame Upgrades' scrap progression: apparatus, chance per scrap, scrap contributions. It levels the upgrade
-        // right there and tells the others, so it's stopped in whichever game runs it (research levels reach every player)
+        // Patched because Lategame Upgrades' scrap progression (apparatus, chance per scrap, scrap contributions) levels the
+        // upgrade right there and tells the others, so it's stopped in whichever game runs it (research levels reach every player)
         [HarmonyPatch(typeof(ItemProgressionManager), "RankUpUpgrade")]
         static class Progression
         {
             static bool Prefix(CustomTerminalNode node) => MayGoUp(node, "a level from scrap progression");
         }
 
-        // the "nearest value" progression picks one upgrade at a new quota and levels it straight away: pick none instead
+        // Patched because the "nearest value" progression picks one upgrade at a new quota and levels it straight away: pick none instead
         [HarmonyPatch(typeof(ItemProgressionManager), nameof(ItemProgressionManager.SelectNearestValueUpgrade))]
         static class NearestValue
         {
